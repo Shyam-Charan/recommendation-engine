@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 
 from src.collaborative import recommend as collaborative_recommend
 from src.data import load_ratings
-from src.evaluate import evaluate
+from src.evaluate import evaluate, leave_one_out
 from src.hybrid import recommend_hybrid
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,7 +90,12 @@ def recommendations(
 def evaluation(top_k: int = Query(default=5, ge=1, le=10)):
     """Run reproducible leave-one-out evaluation against the popularity baseline."""
     metrics = evaluate(MATRIX, top_k=top_k, seed=0)
-    # Keep the existing evaluation metrics and expose the data context alongside them.
+    train, hidden = leave_one_out(MATRIX, seed=0)
+    hybrid_hits = sum(
+        1 for user_index, hidden_item in hidden.items()
+        if hidden_item in [item for item, _, _ in recommend_hybrid(train, user_index, top_k=top_k)]
+    )
+    metrics["hybrid"] = hybrid_hits / len(hidden) if hidden else 0.0
     return EvaluationResponse(
         dataset_users=len(USERS),
         dataset_items=len(ITEMS),
