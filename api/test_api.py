@@ -37,3 +37,4 @@ def test_evaluation_endpoint():
     assert payload["dataset_items"] == 45
     assert "collaborative" in payload["hit_rate_at_k"]
     assert "popularity_baseline" in payload["hit_rate_at_k"]
+    assert "hybrid" in payload["hit_rate_at_k"]
