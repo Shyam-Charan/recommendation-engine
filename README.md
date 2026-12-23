@@ -31,6 +31,23 @@ regenerate with `python scripts/generate_sample_data.py`), hit rate@5 is about 0
 collaborative filtering versus 0.08 for the popularity baseline. The data is built so that
 users in a group share tastes, so this shows the pipeline works, not real-world performance.
 
+## HTTP API and hybrid ranking (v2.0 development branch)
+
+A FastAPI service is available on `resume-ready/recommendation-v2`. It exposes top-K
+recommendations for known and unknown users, combines user-based and item-item collaborative
+signals with a popularity tie-breaker, excludes already-rated items, and provides a
+leave-one-out evaluation endpoint.
+
+```bash
+python -m pip install -r requirements-api.txt
+uvicorn api.main:app --reload
+```
+
+OpenAPI UI: `http://127.0.0.1:8000/docs`. See [docs/API.md](docs/API.md) for the
+ranking formula, endpoint details and synthetic-data caveats. Unknown users receive a
+popularity fallback. New-item cold start is not claimed because this dataset has no item
+metadata.
+
 ## Limitations
 
 - Synthetic toy data only; no real dataset benchmark yet.
